@@ -80,7 +80,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
       <div><label for="d1">إلى تاريخ *</label><input id="d1" type="date"></div>
     </div>
     <label for="pc">نسبة الغياب في المقرر % *</label><input id="pc" dir="ltr" inputmode="decimal" placeholder="مثال: 15"><p class="bad" id="pcE" hidden></p>
-    <p class="hint">إذا تجاوزت نسبة غيابك 30% يرجى التواصل مع أستاذ المقرر عن طريق رسائل المقرر.</p>
+    <p class="hint">إذا تجاوزت نسبة غيابك 29% لا يُقبل العذر، ويرجى التواصل مع أستاذ المقرر عن طريق رسائل المقرر.</p>
 
     <h2>العذر</h2>
     <label for="typ">نوع العذر *</label>
@@ -131,7 +131,7 @@ const okPh=guard('ph',/^05[0-9]{8}$/,'يبدأ بـ 05 ومكوّن من 10 أر
 const okSc=guard('sc',/^[A-Za-z0-9-]{1,20}$/,'أرقام أو حروف إنجليزية فقط');
 const okNid=guard('nid',/^[0-9]{10}$/,'10 أرقام');
 const okPc=guard('pc',/^[0-9]{1,3}(\.[0-9]{1,2})?$/,'أرقام إنجليزية فقط');
-$('pc').addEventListener('input',()=>{const v=$('pc').value.trim();if(/^[0-9]{1,3}(\.[0-9]{1,2})?$/.test(v)&&+v>30){$('pcE').hidden=false;$('pcE').textContent='نسبة غيابك تتجاوز 30% — يرجى التواصل مع أستاذ المقرر عن طريق رسائل المقرر';$('send').disabled=true}else{$('send').disabled=false}});
+$('pc').addEventListener('input',()=>{const v=$('pc').value.trim();if(/^[0-9]{1,3}(\.[0-9]{1,2})?$/.test(v)&&+v>29){$('pcE').hidden=false;$('pcE').textContent='نسبة غيابك تتجاوز 29% — لا يُقبل العذر، يرجى التواصل مع أستاذ المقرر عن طريق رسائل المقرر';$('send').disabled=true}else{$('send').disabled=false}});
 const okEm=guard('em',/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/,'البريد الإلكتروني غير صحيح');
 function err(t){$('msg').hidden=false;$('msg').textContent=t;$('msg').scrollIntoView({block:'center'})}
 
@@ -156,7 +156,7 @@ $('f').addEventListener('submit',async e=>{
   if(!p.name||!p.sid||!p.gender||!p.phone||!p.email||!p.study||!p.dept||!p.course||!p.section||!p.start||!p.end||!p.percent)return err('أكمل كل الحقول المطلوبة المعلّمة بـ *');
   if(p.end<p.start)return err('تاريخ النهاية قبل تاريخ البداية');
   if(!/^[A-Za-zء-ي\s'.-]{3,}$/.test(p.name))return err('الاسم يكتب بالحروف فقط');
-  if(+p.percent>30)return err('نسبة غيابك تتجاوز 30%. يرجى التواصل مع أستاذ المقرر عن طريق رسائل المقرر');
+  if(+p.percent>29)return err('نسبة غيابك تتجاوز 29%، لا يُقبل العذر. يرجى التواصل مع أستاذ المقرر عن طريق رسائل المقرر');
   if(!okSid()||!okPh()||!okEm()||!okSc()||!okPc()||+p.percent>100)return err('صحّح الحقول المعلّمة باللون الأحمر');
   if(med&&(!p.seha||!okNid()))return err('أدخل رمز إجازة صحتي ورقم الهوية');
   const files=[...$('att').files].slice(0,1);
