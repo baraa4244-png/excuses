@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>الغياب بعذر والحرمان</title>
+<title>الغياب بعذر</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -46,17 +46,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 </style>
 </head>
 <body>
-<header><h1>الغياب بعذر والحرمان</h1><p>مقررا مبادئ التسويق والتسويق الدولي.</p></header>
+<header><h1>الغياب بعذر</h1><p>مقررا مبادئ التسويق والتسويق الدولي.</p></header>
 <main>
 <form class="card" id="f" novalidate>
   <div id="body">
-    <h2>نوع الطلب</h2>
-    <label>الطلب *</label>
-    <div class="seg">
-      <label><input type="radio" name="req" value="absence" checked>غياب بعذر</label>
-      <label><input type="radio" name="req" value="deprivation">حرمان</label>
-    </div>
-
     <h2>بيانات الطالب</h2>
     <div class="row">
       <div><label for="nm">الاسم الكامل *</label><input id="nm" autocomplete="name"></div>
@@ -67,7 +60,11 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
       <label><input type="radio" name="gender" value="ذكر">ذكر</label>
       <label><input type="radio" name="gender" value="أنثى">أنثى</label>
     </div>
-    <label for="ph">رقم الجوال *</label><input id="ph" dir="ltr" inputmode="numeric" placeholder="05XXXXXXXX"><p class="bad" id="phE" hidden></p>
+    <div class="row">
+      <div><label for="ph">رقم الجوال *</label><input id="ph" dir="ltr" inputmode="numeric" placeholder="05XXXXXXXX"><p class="bad" id="phE" hidden></p></div>
+      <div><label for="em">البريد الإلكتروني *</label><input id="em" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com"><p class="bad" id="emE" hidden></p></div>
+    </div>
+    <p class="hint">ستصلك رسالة على بريدك عند قبول عذرك.</p>
     <div class="row">
       <div><label for="st">نوع الدراسة *</label><select id="st"><option value="">اختر</option></select></div>
       <div><label for="dp">القسم العلمي *</label><select id="dp"><option value="">اختر</option></select></div>
@@ -82,14 +79,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
       <div><label for="d0">الغياب من تاريخ *</label><input id="d0" type="date"></div>
       <div><label for="d1">إلى تاريخ *</label><input id="d1" type="date"></div>
     </div>
-    <div id="depBox">
-      <div class="row">
-        <div><label for="lec">عدد المحاضرات التي غبتها *</label><input id="lec" dir="ltr" inputmode="numeric"><p class="bad" id="lecE" hidden></p></div>
-        <div><label for="pc">نسبة الغياب % (إن وُجدت)</label><input id="pc" dir="ltr" inputmode="decimal"><p class="bad" id="pcE" hidden></p></div>
-      </div>
-      <label for="rs">التبرير *</label>
-      <textarea id="rs" rows="4" placeholder="اشرح أسباب غيابك"></textarea>
-    </div>
+    <label for="pc">نسبة الغياب في المقرر % *</label><input id="pc" dir="ltr" inputmode="decimal" placeholder="مثال: 15"><p class="bad" id="pcE" hidden></p>
+    <p class="hint">إذا تجاوزت نسبة غيابك 29% لا يُقبل العذر.</p>
 
     <h2>العذر</h2>
     <label for="typ">نوع العذر *</label>
@@ -106,9 +97,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
       </div>
       <p class="hint">أرفق الإجازة المطبوعة من صحتي، وستُطابَق مع بياناتك.</p>
     </div>
-    <label for="att">المستندات (تقرير أو خطاب) *</label>
-    <input id="att" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf">
-    <p class="hint" id="attH">صورة واضحة أو PDF، بحد أقصى 10 ميجابايت للملف.</p>
+    <label for="att">المستند (تقرير أو خطاب) *</label>
+    <input id="att" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+    <p class="hint">صورة واضحة أو PDF، بحد أقصى 10 ميجابايت.</p>
     <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button class="btn" id="send" type="submit">إرسال الطلب</button>
   </div>
@@ -128,10 +119,8 @@ STUDY.forEach(v=>$('st').append(opt(v)));DEPTS.forEach(v=>$('dp').append(opt(v))
 COURSES.forEach(v=>$('crs').append(opt(v)));
 
 const val=n=>(document.querySelector('input[name='+n+']:checked')||{}).value||'';
-const kind=()=>val('req');
-const MAXF=()=>kind()==='deprivation'?3:1;
-function sync(){$('medBox').hidden=$('typ').value!=='medical';$('depBox').hidden=kind()!=='deprivation';$('attH').textContent=kind()==='deprivation'?'حتى 3 ملفات (صور أو PDF)، بحد أقصى 10 ميجابايت للملف.':'ملف واحد (صورة أو PDF)، بحد أقصى 10 ميجابايت.'}
-document.querySelectorAll('input[name=req]').forEach(i=>i.addEventListener('change',sync));$('typ').onchange=sync;sync();
+function sync(){$('medBox').hidden=$('typ').value!=='medical'}
+$('typ').onchange=sync;sync();
 const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('d0').max=today;$('d1').max=today;
 
 /* أرقام إنجليزية فقط */
@@ -141,8 +130,8 @@ const okSid=guard('sid',/^[0-9]{5,15}$/,'الرقم الجامعي أرقام ف
 const okPh=guard('ph',/^05[0-9]{8}$/,'يبدأ بـ 05 ومكوّن من 10 أرقام');
 const okSc=guard('sc',/^[A-Za-z0-9-]{1,20}$/,'أرقام أو حروف إنجليزية فقط');
 const okNid=guard('nid',/^[0-9]{10}$/,'10 أرقام');
-const okLec=guard('lec',/^[0-9]{1,3}$/,'أرقام فقط');
-const okPc=guard('pc',/^[0-9]{1,3}(\.[0-9]{1,2})?$/,'أرقام فقط');
+const okPc=guard('pc',/^[0-9]{1,3}(\.[0-9]{1,2})?$/,'أرقام إنجليزية فقط');
+const okEm=guard('em',/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/,'البريد الإلكتروني غير صحيح');
 function err(t){$('msg').hidden=false;$('msg').textContent=t;$('msg').scrollIntoView({block:'center'})}
 
 function readB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)})}
@@ -162,18 +151,14 @@ async function shrink(file){
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();$('msg').hidden=true;
   const med=$('typ').value==='medical';
-  const dep=kind()==='deprivation';
-  const p={kind:kind(),type:$('typ').value,name:$('nm').value.trim(),sid:$('sid').value.trim(),gender:val('gender'),phone:$('ph').value.trim(),study:$('st').value,dept:$('dp').value,course:$('crs').value,section:$('sc').value.trim(),start:$('d0').value,end:$('d1').value,lectures:dep?$('lec').value.trim():'',percent:dep?$('pc').value.trim():'',reason:dep?$('rs').value.trim():'',seha:med?$('seha').value.trim():'',nid:med?$('nid').value.trim():'',website:$('website').value};
-  if(!p.name||!p.sid||!p.gender||!p.phone||!p.study||!p.dept||!p.course||!p.section||!p.start||!p.end)return err('أكمل كل الحقول المطلوبة المعلّمة بـ *');
+  const p={kind:'absence',type:$('typ').value,name:$('nm').value.trim(),sid:$('sid').value.trim(),gender:val('gender'),phone:$('ph').value.trim(),email:$('em').value.trim(),study:$('st').value,dept:$('dp').value,course:$('crs').value,section:$('sc').value.trim(),start:$('d0').value,end:$('d1').value,percent:$('pc').value.trim(),seha:med?$('seha').value.trim():'',nid:med?$('nid').value.trim():'',website:$('website').value};
+  if(!p.name||!p.sid||!p.gender||!p.phone||!p.email||!p.study||!p.dept||!p.course||!p.section||!p.start||!p.end||!p.percent)return err('أكمل كل الحقول المطلوبة المعلّمة بـ *');
   if(p.end<p.start)return err('تاريخ النهاية قبل تاريخ البداية');
-  if(dep&&(!okLec()||(p.percent&&!okPc())))return err('اكتب عدد المحاضرات ونسبة الغياب بالأرقام الإنجليزية');
-  if(dep&&p.reason.length<10)return err('اكتب التبرير');
   if(!/^[A-Za-zء-ي\s'.-]{3,}$/.test(p.name))return err('الاسم يكتب بالحروف فقط');
-  if(!okSid()||!okPh()||!okSc())return err('صحّح الحقول المعلّمة باللون الأحمر');
+  if(!okSid()||!okPh()||!okEm()||!okSc()||!okPc()||+p.percent>100)return err('صحّح الحقول المعلّمة باللون الأحمر');
   if(med&&(!p.seha||!okNid()))return err('أدخل رمز إجازة صحتي ورقم الهوية');
-  const files=[...$('att').files];
+  const files=[...$('att').files].slice(0,1);
   if(!files.length)return err('يجب إرفاق المستند');
-  if(files.length>MAXF())return err(dep?'الحد الأقصى 3 ملفات':'أرفق ملفاً واحداً فقط');
   for(const file of files){
     if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type))return err('يُقبل صورة (JPG أو PNG) أو ملف PDF فقط');
     if(file.size>10*1024*1024&&file.type==='application/pdf')return err('حجم الملف أكبر من 10 ميجابايت');
