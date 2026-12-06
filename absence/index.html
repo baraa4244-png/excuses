@@ -73,7 +73,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
     <h2>المقرر</h2>
     <div class="row">
       <div><label for="crs">المقرر *</label><select id="crs"><option value="">اختر المقرر</option></select></div>
-      <div><label for="sc">الشعبة *</label><input id="sc" dir="ltr" inputmode="numeric"><p class="bad" id="scE" hidden></p></div>
+      <div><label for="sc">الشعبة *</label><select id="sc"><option value="">اختر المقرر أولاً</option></select></div>
     </div>
     <div class="row">
       <div><label for="d0">الغياب من تاريخ *</label><input id="d0" type="date"></div>
@@ -117,6 +117,8 @@ const $=id=>document.getElementById(id);
 const opt=v=>{const o=document.createElement('option');o.value=o.textContent=v;return o};
 STUDY.forEach(v=>$('st').append(opt(v)));DEPTS.forEach(v=>$('dp').append(opt(v)));
 COURSES.forEach(v=>$('crs').append(opt(v)));
+const SECTIONS={'مبادئ التسويق':['186','4726','4727','4672'],'التسويق الدولي':['160']};
+$('crs').onchange=()=>{const k=Object.keys(SECTIONS).find(k=>$('crs').value.indexOf(k)===0);const list=k?SECTIONS[k]:[];$('sc').innerHTML='';const o=opt('');o.textContent=k?'اختر الشعبة':'اختر المقرر أولاً';$('sc').append(o);list.forEach(v=>$('sc').append(opt(v)));if(list.length===1)$('sc').value=list[0]};
 
 const val=n=>(document.querySelector('input[name='+n+']:checked')||{}).value||'';
 function sync(){$('medBox').hidden=$('typ').value!=='medical'}
@@ -128,7 +130,6 @@ const AR=/[٠-٩۰-۹]/;
 function guard(id,re,txt){const el=$(id),e=$(id+'E');const chk=()=>{const v=el.value.trim();let m='';if(AR.test(v))m='اكتب بالأرقام الإنجليزية فقط (0-9)';else if(v&&!re.test(v))m=txt;e.hidden=!m;e.textContent=m;el.setAttribute('aria-invalid',!!m);return !m&&!!v};el.addEventListener('input',chk);return chk}
 const okSid=guard('sid',/^[0-9]{5,15}$/,'الرقم الجامعي أرقام فقط');
 const okPh=guard('ph',/^05[0-9]{8}$/,'يبدأ بـ 05 ومكوّن من 10 أرقام');
-const okSc=guard('sc',/^[A-Za-z0-9-]{1,20}$/,'أرقام أو حروف إنجليزية فقط');
 const okNid=guard('nid',/^[0-9]{10}$/,'10 أرقام');
 const okPc=guard('pc',/^[0-9]{1,3}(\.[0-9]{1,2})?$/,'أرقام إنجليزية فقط');
 $('pc').addEventListener('input',()=>{const v=$('pc').value.trim();if(/^[0-9]{1,3}(\.[0-9]{1,2})?$/.test(v)&&+v>29){$('pcE').hidden=false;$('pcE').textContent='نسبة غيابك تتجاوز 29% — لا يُقبل العذر، يرجى التواصل مع أستاذ المقرر عن طريق رسائل المقرر';$('send').disabled=true}else{$('send').disabled=false}});
@@ -152,12 +153,12 @@ async function shrink(file){
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();$('msg').hidden=true;
   const med=$('typ').value==='medical';
-  const p={kind:'absence',type:$('typ').value,name:$('nm').value.trim(),sid:$('sid').value.trim(),gender:val('gender'),phone:$('ph').value.trim(),email:$('em').value.trim(),study:$('st').value,dept:$('dp').value,course:$('crs').value,section:$('sc').value.trim(),start:$('d0').value,end:$('d1').value,percent:$('pc').value.trim(),seha:med?$('seha').value.trim():'',nid:med?$('nid').value.trim():'',website:$('website').value};
+  const p={kind:'absence',type:$('typ').value,name:$('nm').value.trim(),sid:$('sid').value.trim(),gender:val('gender'),phone:$('ph').value.trim(),email:$('em').value.trim(),study:$('st').value,dept:$('dp').value,course:$('crs').value,section:$('sc').value,start:$('d0').value,end:$('d1').value,percent:$('pc').value.trim(),seha:med?$('seha').value.trim():'',nid:med?$('nid').value.trim():'',website:$('website').value};
   if(!p.name||!p.sid||!p.gender||!p.phone||!p.email||!p.study||!p.dept||!p.course||!p.section||!p.start||!p.end||!p.percent)return err('أكمل كل الحقول المطلوبة المعلّمة بـ *');
   if(p.end<p.start)return err('تاريخ النهاية قبل تاريخ البداية');
   if(!/^[A-Za-zء-ي\s'.-]{3,}$/.test(p.name))return err('الاسم يكتب بالحروف فقط');
   if(+p.percent>29)return err('نسبة غيابك تتجاوز 29%، لا يُقبل العذر. يرجى التواصل مع أستاذ المقرر عن طريق رسائل المقرر');
-  if(!okSid()||!okPh()||!okEm()||!okSc()||!okPc()||+p.percent>100)return err('صحّح الحقول المعلّمة باللون الأحمر');
+  if(!okSid()||!okPh()||!okEm()||!okPc()||+p.percent>100)return err('صحّح الحقول المعلّمة باللون الأحمر');
   if(med&&(!p.seha||!okNid()))return err('أدخل رمز إجازة صحتي ورقم الهوية');
   const files=[...$('att').files].slice(0,1);
   if(!files.length)return err('يجب إرفاق المستند');
@@ -175,7 +176,7 @@ $('f').addEventListener('submit',async e=>{
   }catch(x){err((x&&x.message)||'تعذّر الإرسال، تأكد من الاتصال وحاول مجدداً')}
   $('send').disabled=false;$('send').textContent='إرسال الطلب';
 });
-$('again').onclick=()=>{$('f').reset();$('body').hidden=false;$('done').hidden=true;sync()};
+$('again').onclick=()=>{$('f').reset();$('crs').onchange();$('body').hidden=false;$('done').hidden=true;sync()};
 }
 </script>
 </body>
