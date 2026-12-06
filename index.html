@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بوابة أعذار الطلاب</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#10233b;--mut:#5a6b80;--line:#dde3ea;--blue:#12355b;--onblue:#fff;--ok:#1d7a46;--no:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1724;--card:#142236;--ink:#e7edf5;--mut:#97a8bd;--line:#24364d;--blue:#7fb2ea;--onblue:#0d1724;--ok:#5fd18f;--no:#ff8a80}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+header{background:var(--blue);color:var(--onblue);padding:22px max(5vw,16px)}
+header h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.1}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+main{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.card{max-width:680px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px)}
+h2{font-size:17px;margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--blue)}
+h2:first-of-type{margin-top:0;padding-top:0;border:0}
+label{display:block;font-weight:500;margin:16px 0 6px}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 0}
+.bad{color:var(--no);font-size:14px;margin:4px 0 0}
+input,select,button{font:inherit;font-size:16px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[aria-invalid=true]{border-color:var(--no)}
+input:focus,select:focus,button:focus-visible{outline:3px solid #9cc3ee;outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.seg label{margin:0;display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:15px;line-height:1.3;font-weight:500}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){border:2px solid var(--blue);color:var(--blue);font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid #9cc3ee}
+.sub{margin-top:10px}
+.med{margin-top:14px;padding:4px 14px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.btn{margin-top:26px;width:100%;min-height:50px;padding:0 22px;border:0;border-radius:12px;background:var(--blue);color:var(--onblue);font-weight:700;cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:wait}
+.ghost{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.msg{margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--no);color:var(--no)}
+.done{text-align:center;padding:24px 0}
+.done b{font-size:28px;display:block;color:var(--ok)}
+.done span{font-size:22px;font-weight:700;letter-spacing:.05em}
+.hp{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>بوابة أعذار الطلاب</h1><p>قدّم طلب الاختبار البديل (فصلي أو نهائي) مع عذرك.</p></header>
+<main>
+<form class="card" id="f" novalidate>
+  <div id="body">
+    <h2>نوع الطلب</h2>
+    <label>الاختبار البديل *</label>
+    <div class="seg">
+      <label><input type="radio" name="exam" value="midterm" checked>فصلي</label>
+      <label><input type="radio" name="exam" value="final">نهائي</label>
+    </div>
+
+    <h2>بيانات الطالب</h2>
+    <div class="row">
+      <div><label for="nm">الاسم الكامل *</label><input id="nm" autocomplete="name"></div>
+      <div><label for="sid">الرقم الجامعي *</label><input id="sid" dir="ltr" inputmode="numeric" placeholder="0-9"><p class="bad" id="sidE" hidden></p></div>
+    </div>
+    <label>الجنس *</label>
+    <div class="seg">
+      <label><input type="radio" name="gender" value="ذكر">ذكر</label>
+      <label><input type="radio" name="gender" value="أنثى">أنثى</label>
+    </div>
+    <label for="ph">رقم الجوال *</label><input id="ph" dir="ltr" inputmode="numeric" placeholder="05XXXXXXXX"><p class="bad" id="phE" hidden></p>
+    <div class="row">
+      <div><label for="st">نوع الدراسة *</label><select id="st"><option value="">اختر</option></select></div>
+      <div><label for="dp">القسم العلمي *</label><select id="dp"><option value="">اختر</option></select></div>
+    </div>
+
+    <h2>المقرر</h2>
+    <label for="crs">المقرر *</label>
+    <select id="crs"><option value="">اختر القسم أولاً</option></select>
+    <input id="crsT" hidden placeholder="اكتب اسم المقرر ورمزه">
+    <div class="row">
+      <div><label for="tc">أستاذ المقرر *</label><input id="tc"></div>
+      <div><label for="sc">الشعبة *</label><input id="sc" dir="ltr" inputmode="numeric"><p class="bad" id="scE" hidden></p></div>
+    </div>
+    <label for="d0" id="d0L">تاريخ الاختبار الذي تغيّبت عنه *</label><input id="d0" type="date">
+
+    <h2>العذر</h2>
+    <label for="typ">نوع العذر *</label>
+    <select id="typ">
+      <option value="medical">عذر طبي</option>
+      <option value="death">وفاة قريب</option>
+      <option value="official">مهمة رسمية أو مشاركة</option>
+      <option value="other">ظرف طارئ آخر</option>
+    </select>
+    <div class="med" id="medBox">
+      <div class="row">
+        <div><label for="seha">رمز الإجازة في صحتي *</label><input id="seha" dir="ltr" placeholder="GSL…" autocapitalize="characters"></div>
+        <div><label for="nid">رقم الهوية أو الإقامة *</label><input id="nid" dir="ltr" inputmode="numeric"><p class="bad" id="nidE" hidden></p></div>
+      </div>
+      <p class="hint">أرفق الإجازة المطبوعة من صحتي، وستُطابَق مع بياناتك.</p>
+    </div>
+    <label for="att">المستند (تقرير أو خطاب) *</label>
+    <input id="att" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+    <p class="hint">صورة واضحة أو PDF، بحد أقصى 10 ميجابايت.</p>
+    <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" id="send" type="submit">إرسال الطلب</button>
+  </div>
+  <div class="done" id="done" hidden><b>تم استلام طلبك</b><p>رقم الطلب</p><span id="ref"></span><p class="hint">احتفظ بالرقم للمراجعة.</p><button type="button" class="ghost" id="again">تقديم طلب آخر</button></div>
+  <div class="msg" id="msg" hidden></div>
+</form>
+</main>
+<script>
+{
+const STUDY=['منتظم','تجسير','طلاب السنة الأولى المشتركة (المسارات - التأهيلي)'];
+const DEPTS=['إدارة الأعمال','المحاسبة','التسويق','المعلوماتية للأعمال','الموارد البشرية','الإدارة المالية','الاقتصاد'];
+const ENDPOINT='https://script.google.com/macros/s/AKfycbwjo9Kiz0weRPFwjIVe7PaACp5Ssgk5LoSU90LTAfnCFVMddxiv6xyfLNm9PYydK9jtyg/exec';
+const COURSES={'التسويق': ['مبادئ التسويق تسق101', 'سلوك المستهلك تسق302', 'قنوات الاتصال التسويقي تسق312', 'تسويق الخدمات تسق320', 'إدارة المبيعات تسق403', 'إدارة قنوات التوزيع تسق411', 'بحوث التسويق تسق421', 'التسويق الدولي تسق422', 'التجارة الإلكترونية تسق431', 'الإعلان تسق413', 'التسويق الاستراتيجي تسق420', 'التسويق الإلكتروني تسق432', 'تدريب بحوث التسويق تسق442', 'مبادئ التسويق 1312تسق-3', 'الاتصالات التسويقية المتكاملة 2312تسق-3', 'قنوات التوزيع 2314تسق-3', 'سياسات التسعير 2315تسق-3', 'إدارة المبيعات ومهارات البيع 2321تسق-3', 'سلوك المستهلك 2322تسق-3', 'العلامات التجارية 3315تسق-3', 'التجارة الإلكترونية 3331تسق-3', 'أبحاث التسويق 3332تسق-3', 'التسويق الصناعي 3341تسق-3', 'التسويق الاستراتيجي 3342تسق-3', 'التسويق الرقمي 3333تسق-3', 'تطبيقات التسويق 3334تسق-3', 'التسويق الدولي 3343تسق-3', 'تسويق الخدمات 3344تسق-3', 'تحليل بيانات التسويق 4235تسق-2', 'التدريب التعاوني في التسويق 4836تسق-8']};
+const $=id=>document.getElementById(id);
+const opt=v=>{const o=document.createElement('option');o.value=o.textContent=v;return o};
+STUDY.forEach(v=>$('st').append(opt(v)));DEPTS.forEach(v=>$('dp').append(opt(v)));
+fillCourses();
+function fillCourses(){
+  const list=COURSES[$('dp').value];
+  $('crs').hidden=!list&&!!$('dp').value;$('crsT').hidden=!!list||!$('dp').value;
+  $('crs').innerHTML='';$('crs').append(opt(''));$('crs').options[0].textContent=$('dp').value?'اختر المقرر':'اختر القسم أولاً';
+  (list||[]).forEach(v=>$('crs').append(opt(v)));
+}
+$('dp').onchange=fillCourses;
+
+const val=n=>(document.querySelector('input[name='+n+']:checked')||{}).value||'';
+const kind=()=>val('exam');
+function sync(){$('medBox').hidden=$('typ').value!=='medical'}
+$('typ').onchange=sync;sync();
+const d=new Date();$('d0').max=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+/* أرقام إنجليزية فقط */
+const AR=/[٠-٩۰-۹]/;
+function guard(id,re,txt){const el=$(id),e=$(id+'E');const chk=()=>{const v=el.value.trim();let m='';if(AR.test(v))m='اكتب بالأرقام الإنجليزية فقط (0-9)';else if(v&&!re.test(v))m=txt;e.hidden=!m;e.textContent=m;el.setAttribute('aria-invalid',!!m);return !m&&!!v};el.addEventListener('input',chk);return chk}
+const okSid=guard('sid',/^[0-9]{5,15}$/,'الرقم الجامعي أرقام فقط');
+const okPh=guard('ph',/^05[0-9]{8}$/,'يبدأ بـ 05 ومكوّن من 10 أرقام');
+const okSc=guard('sc',/^[A-Za-z0-9-]{1,20}$/,'أرقام أو حروف إنجليزية فقط');
+const okNid=guard('nid',/^[0-9]{10}$/,'10 أرقام');
+function err(t){$('msg').hidden=false;$('msg').textContent=t;$('msg').scrollIntoView({block:'center'})}
+
+function readB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)})}
+async function shrink(file){
+  if(file.type==='application/pdf')return {type:file.type,name:file.name,data:await readB64(file)};
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const s=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));
+    return {type:'image/jpeg',name:file.name.replace(/\.\w+$/,'')+'.jpg',data:await readB64(b)};
+  }finally{URL.revokeObjectURL(url)}
+}
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();$('msg').hidden=true;
+  const med=$('typ').value==='medical';
+  const course=$('crs').hidden?$('crsT').value.trim():$('crs').value;
+  const p={kind:kind(),type:$('typ').value,name:$('nm').value.trim(),sid:$('sid').value.trim(),gender:val('gender'),phone:$('ph').value.trim(),study:$('st').value,dept:$('dp').value,course:course,teacher:$('tc').value.trim(),section:$('sc').value.trim(),start:$('d0').value,seha:med?$('seha').value.trim():'',nid:med?$('nid').value.trim():'',website:$('website').value};
+  if(!p.name||!p.sid||!p.gender||!p.phone||!p.study||!p.dept||!p.course||!p.teacher||!p.section||!p.start)return err('أكمل كل الحقول المطلوبة المعلّمة بـ *');
+  if(!/^[A-Za-zء-ي\s'.-]{3,}$/.test(p.name))return err('الاسم يكتب بالحروف فقط');
+  if(!okSid()||!okPh()||!okSc())return err('صحّح الحقول المعلّمة باللون الأحمر');
+  if(med&&(!p.seha||!okNid()))return err('أدخل رمز إجازة صحتي ورقم الهوية');
+  const file=$('att').files[0];
+  if(!file)return err('يجب إرفاق المستند');
+  if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type))return err('يُقبل صورة (JPG أو PNG) أو ملف PDF فقط');
+  if(file.size>10*1024*1024&&file.type==='application/pdf')return err('حجم الملف أكبر من 10 ميجابايت');
+  $('send').disabled=true;$('send').textContent='جارٍ الإرسال…';
+  try{p.file=await shrink(file)}catch(x){$('send').disabled=false;$('send').textContent='إرسال الطلب';return err('تعذّر تجهيز الملف، جرّب صورة أخرى')}
+  try{
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p),redirect:'follow'});
+    const res=await r.json();
+    if(!res.ok)throw new Error(res.error||'');
+    $('ref').textContent=res.ref;$('body').hidden=true;$('done').hidden=false;scrollTo(0,0);
+  }catch(x){err((x&&x.message)||'تعذّر الإرسال، تأكد من الاتصال وحاول مجدداً')}
+  $('send').disabled=false;$('send').textContent='إرسال الطلب';
+});
+$('again').onclick=()=>{$('f').reset();$('body').hidden=false;$('done').hidden=true;fillCourses();sync()};
+}
+</script>
+</body>
+</html>
